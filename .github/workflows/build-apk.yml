@@ -1,0 +1,45 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak proyek
+        run: |
+          Z=$(ls Mandarin90-src.zip Mandarin-90-Hari-Android.zip 2>/dev/null | head -1)
+          echo "Memakai $Z"
+          unzip -q -o "$Z" -d src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Bangun APK
+        working-directory: src
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../Mandarin-90-Hari.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mandarin-90-Hari-apk
+          path: Mandarin-90-Hari.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mandarin 90 Hari v1.0.${{ github.run_number }}
+          files: Mandarin-90-Hari.apk
