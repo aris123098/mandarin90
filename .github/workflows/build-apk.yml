@@ -15,9 +15,10 @@ jobs:
 
       - name: Ekstrak proyek
         run: |
-          Z=$(ls Mandarin90-src.zip Mandarin-90-Hari-Android.zip 2>/dev/null | head -1)
-          echo "Memakai $Z"
-          unzip -q -o "$Z" -d src
+          for f in Mandarin-90-Hari-Android.zip Mandarin90-src.zip; do
+            if [ -f "$f" ]; then unzip -q -o "$f" -d src; echo "Memakai $f"; break; fi
+          done
+          ls src
 
       - uses: actions/setup-java@v4
         with:
@@ -30,8 +31,8 @@ jobs:
         working-directory: src
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../Mandarin-90-Hari.apk
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Mandarin-90-Hari.apk
 
       - uses: actions/upload-artifact@v4
         with:
